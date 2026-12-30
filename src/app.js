@@ -4,6 +4,7 @@ import { demoForecast } from './demo.js';
 import { analyse, LEVELS, PROFILES, factorFor, pendingNotifications } from './risk.js';
 import { advice, headline, CAUSES } from './advice.js';
 import { dayLabel, fmtHour, localNow } from './time.js';
+import { buildShareText } from './share.js';
 import * as store from './storage.js';
 
 const app = document.getElementById('app');
@@ -134,6 +135,8 @@ function render() {
     h('ul', { class: 'legend' }, LEVELS.map((l) => h('li', {}, h('span', { class: 'sw', style: `background:${COLORS[l.id]}` }), l.label)))));
   const tips = advice(c.level, state.profile.condition, c.cause);
   children.push(h('section', { class: 'card' }, h('h2', {}, 'ماذا أفعل الآن؟'), h('ul', {}, tips.map((t) => h('li', {}, t)))));
+  children.push(h('div', { class: 'row' }, h('button', { type: 'button', class: 'ghost', id: 'share', onclick: () => share(a) }, 'شارك التنبيه مع أهلك'),
+    state.shareNote ? h('span', { class: 'note', role: 'status', id: 'share-note' }, state.shareNote) : null));
   children.push(sourceLine(), settings());
   app.replaceChildren(...children);
   maybeNotify(a);
@@ -152,6 +155,19 @@ function settings() {
       notifState === 'unsupported' ? null : h('button', { type: 'button', class: 'ghost', id: 'notify', disabled: notifState === 'denied', onclick: enableNotifications },
         notifState === 'granted' ? 'التنبيهات مفعّلة' : 'فعّل تنبيهات الجهاز')),
     h('p', { class: 'note' }, 'التنبيه يظهر عند فتح التطبيق فقط؛ لا يوجد خادم يرسل إشعارات في الخلفية. حالتك وموقعك يبقيان على جهازك، ويُرسل خط العرض والطول فقط إلى Open-Meteo لجلب التوقعات.'));
+}
+
+async function share(a) {
+  const text = buildShareText(state.place.name, a, nowLocal(), state.source);
+  if (!text) return;
+  try {
+    if (navigator.share) { await navigator.share({ title: 'تنبيهات الغبار والربو', text }); state.shareNote = null; }
+    else if (navigator.clipboard) { await navigator.clipboard.writeText(text); state.shareNote = 'تم نسخ الرسالة. الصقها في المحادثة.'; }
+    else state.shareNote = 'المتصفح لا يدعم المشاركة.';
+  } catch (e) {
+    state.shareNote = e && e.name === 'AbortError' ? null : 'تعذّرت المشاركة.'; // closing the share sheet is not an error
+  }
+  render();
 }
 
 function update(patch) {

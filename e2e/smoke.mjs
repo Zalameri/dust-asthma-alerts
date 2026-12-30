@@ -54,6 +54,13 @@ try {
   assert.ok(await page.locator('svg.chart rect').count() === 48, '48 bars in the chart');
   assert.ok(await noSideScroll(page), 'no sideways scroll at 360px');
   if (shots) await page.screenshot({ path: join(shots, 'phone-today.png') });
+  // Share button: the share sheet is replaced by a stub that records what the app would send.
+  await page.evaluate(() => { navigator.share = async (d) => { window.__shared = d; }; });
+  await page.locator('#share').click();
+  const shared = await page.evaluate(() => window.__shared);
+  assert.match(shared.text, /الهواء في جدة الآن: مناسب/, 'share text names the city and level');
+  assert.match(shared.text, /غداً من 2 م إلى 8 م/, 'share text has the dust hours');
+  assert.ok(await noSideScroll(page), 'still no sideways scroll after sharing');
 
   // 2) City switch asks for the new coordinates; profile is saved and survives a reload.
   await page.selectOption('#city', 'riyadh');
