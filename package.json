@@ -1,0 +1,15 @@
+{
+  "name": "dust-asthma-alerts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Installable Arabic PWA that turns Open-Meteo air-quality forecasts into personal dust and asthma alerts",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build-site.mjs",
+    "e2e": "node e2e/smoke.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
