@@ -92,6 +92,16 @@ try {
   assert.ok(await page.getByText('من الذاكرة (بدون إنترنت)').isVisible(), 'cached forecast badge');
   assert.ok(await page.locator('[data-alert]').count() >= 1, 'cached alerts still shown');
   if (shots) await page.screenshot({ path: join(shots, 'phone-offline.png') });
+  assert.equal(await page.locator('#stale').count(), 0, 'a just-saved forecast is not called stale');
+  // The same saved forecast, pretended to be 30 hours old, must carry a visible warning.
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('daa.cache'));
+    c.fetchedAt = new Date(Date.now() - 30 * 3600000).toISOString();
+    localStorage.setItem('daa.cache', JSON.stringify(c));
+  });
+  await page.reload();
+  await page.locator('#level').waitFor();
+  assert.match(await page.locator('#stale').innerText(), /أكثر من يوم/, 'old saved forecast is flagged');
   await context.close();
 
   // 4) No network and nothing cached: clearly labelled demo data, never an empty screen.

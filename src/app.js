@@ -5,6 +5,7 @@ import { analyse, LEVELS, PROFILES, factorFor, pendingNotifications } from './ri
 import { advice, headline, CAUSES } from './advice.js';
 import { dayLabel, fmtHour, localNow } from './time.js';
 import { buildShareText } from './share.js';
+import { staleWarning } from './freshness.js';
 import { explainHour, explainLines } from './explain.js';
 import * as store from './storage.js';
 
@@ -111,6 +112,8 @@ function render() {
   const a = analyse(state.forecast, state.profile, now);
   const children = [];
   if (state.message) children.push(h('p', { class: 'err', role: 'status' }, state.message));
+  const stale = staleWarning(state.source, state.fetchedAt, Date.now());
+  if (stale) children.push(h('p', { class: 'err', role: 'status', id: 'stale' }, stale));
   if (a.empty) {
     children.push(h('p', { class: 'err' }, 'لا توجد بيانات كافية لهذه الساعة.'), sourceLine(), settings());
     return app.replaceChildren(...children);

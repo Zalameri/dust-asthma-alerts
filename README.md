@@ -18,6 +18,7 @@ how the air is now, when a dust episode is coming in the next 48 hours, the best
 - **Offline**: the app shell is cached by a service worker; the last forecast is kept on the device and labelled "from memory".
 - **Demo mode**: a made-up dust-storm scenario, always labelled as not real, used when there is no network and nothing cached.
 - **Why this level?**: a collapsible card shows which pollutant decided the level, its forecast value, and the limits for your profile (WHO 2021 guideline values scaled by your sensitivity), so the number can be checked.
+- **Stale warning**: a forecast saved on the device and older than 6 hours is shown with a visible warning that it may have changed, so yesterday's forecast never looks like today's.
 - **Share**: one button builds a short Arabic message (city, level now, worst dust period with hours, best time) and opens the phone's share sheet, or copies it when sharing is unsupported. Demo and cached data are labelled in the message.
 - Optional device notification when the app is opened and a dust episode starts within 24 h (no background push; there is no server).
 
@@ -29,7 +30,7 @@ are sent to Open-Meteo to get the forecast.
 Needs Node 20+ (tested with 22). No runtime dependencies.
 ```bash
 npm start            # http://127.0.0.1:8080
-npm test             # 55 unit tests (node --test)
+npm test             # 60 unit tests (node --test)
 npm ci && npx playwright install chromium && npm run e2e   # browser test at 360 px
 ```
 The browser test answers the Open-Meteo request itself, so it needs no network. It checks: calm now + storm tomorrow shown with
@@ -48,6 +49,7 @@ src/risk.js      bands, profiles, per-hour level, episodes, best window, notific
 src/advice.js    Arabic advice text per level / condition / cause
 src/share.js     share message text (pure)
 src/explain.js   "why this level?" numbers and text (pure)
+src/freshness.js age of a saved forecast and the stale warning (pure)
 src/demo.js      deterministic demo scenario     src/cities.js  16 Saudi cities
 src/storage.js   validated localStorage          src/app.js     DOM (text only, never innerHTML)
 sw.js            app-shell cache; cross-origin forecast requests are never cached by it
