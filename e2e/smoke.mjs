@@ -61,6 +61,11 @@ try {
   assert.match(shared.text, /الهواء في جدة الآن: مناسب/, 'share text names the city and level');
   assert.match(shared.text, /غداً من 2 م إلى 8 م/, 'share text has the dust hours');
   assert.ok(await noSideScroll(page), 'still no sideways scroll after sharing');
+  // "Why this level?" opens and shows a real number with the limits.
+  await page.getByText('لماذا هذا المستوى؟').click();
+  assert.match(await page.locator('#why').innerText(), /µg\/m³/, 'the why card shows units');
+  assert.match(await page.locator('#why').innerText(), /منظمة الصحة العالمية/, 'and names its reference');
+  assert.ok(await noSideScroll(page), 'no sideways scroll with the why card open');
 
   // 2) City switch asks for the new coordinates; profile is saved and survives a reload.
   await page.selectOption('#city', 'riyadh');
@@ -74,7 +79,7 @@ try {
   await page.getByText('حالتي الصحية والتنبيهات').click(); // closed on later visits
   assert.ok(await page.getByLabel('ربو (أعراض متكررة)').isChecked(), 'profile is remembered');
   assert.ok(await page.getByText('المعامل الحالي 0.65').isVisible());
-  await page.locator('summary').click();
+  await page.getByText('حالتي الصحية والتنبيهات').click();
   if (shots) { await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: join(shots, 'phone-asthma.png'), fullPage: true }); }
 
   // 3) Offline: the shell opens from the service worker and the last forecast comes from the device.

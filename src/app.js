@@ -5,6 +5,7 @@ import { analyse, LEVELS, PROFILES, factorFor, pendingNotifications } from './ri
 import { advice, headline, CAUSES } from './advice.js';
 import { dayLabel, fmtHour, localNow } from './time.js';
 import { buildShareText } from './share.js';
+import { explainHour, explainLines } from './explain.js';
 import * as store from './storage.js';
 
 const app = document.getElementById('app');
@@ -135,6 +136,8 @@ function render() {
     h('ul', { class: 'legend' }, LEVELS.map((l) => h('li', {}, h('span', { class: 'sw', style: `background:${COLORS[l.id]}` }), l.label)))));
   const tips = advice(c.level, state.profile.condition, c.cause);
   children.push(h('section', { class: 'card' }, h('h2', {}, 'ماذا أفعل الآن؟'), h('ul', {}, tips.map((t) => h('li', {}, t)))));
+  const ex = explainHour(c, a.factor);
+  if (ex) children.push(h('details', { class: 'card why', id: 'why' }, h('summary', {}, 'لماذا هذا المستوى؟'), h('ul', {}, explainLines(ex).map((t) => h('li', {}, t)))));
   children.push(h('div', { class: 'row' }, h('button', { type: 'button', class: 'ghost', id: 'share', onclick: () => share(a) }, 'شارك التنبيه مع أهلك'),
     state.shareNote ? h('span', { class: 'note', role: 'status', id: 'share-note' }, state.shareNote) : null));
   children.push(sourceLine(), settings());

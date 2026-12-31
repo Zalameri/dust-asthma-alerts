@@ -1,8 +1,8 @@
 // Service worker: caches the app shell so the app opens offline. Forecast requests (another origin) are never cached here;
 // the app keeps the last forecast in localStorage instead.
-const CACHE = 'dust-asthma-alerts-v2';
+const CACHE = 'dust-asthma-alerts-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'icons/icon-192.png', 'icons/icon-512.png',
-  'src/app.js', 'src/time.js', 'src/risk.js', 'src/advice.js', 'src/cities.js', 'src/forecast.js', 'src/demo.js', 'src/storage.js', 'src/share.js'];
+  'src/app.js', 'src/time.js', 'src/risk.js', 'src/advice.js', 'src/cities.js', 'src/forecast.js', 'src/demo.js', 'src/storage.js', 'src/share.js', 'src/explain.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
