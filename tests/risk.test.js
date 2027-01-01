@@ -110,3 +110,13 @@ test('notifications: only alerts within 24 hours and not already sent', () => {
   assert.deepEqual(pendingNotifications(alerts, []).map((a) => a.start), ['2026-12-30T12:00']);
   assert.equal(pendingNotifications(alerts, ['2026-12-30T12:00']).length, 0);
 });
+
+test('within one episode, a worse hour of the same level becomes the peak and sets the cause', () => {
+  // Hour 0: ozone at level 2 (score ~2.0). Hour 1: dusty PM10 at level 2 (score ~3.1). Same level, higher score wins.
+  const fc = makeForecast('2026-12-30T10:00', 4, (i) => (i === 0 ? { ozone: 200 } : i === 1 ? { pm10: 140, dust: 120 } : {}));
+  const a = analyse(fc, { condition: 'none' }, '2026-12-30T10:00');
+  assert.equal(a.alerts.length, 1);
+  assert.equal(a.alerts[0].peakLevel, 2);
+  assert.equal(a.alerts[0].peakTime, '2026-12-30T11:00');
+  assert.equal(a.alerts[0].cause, 'dust');
+});

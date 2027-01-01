@@ -98,7 +98,7 @@ export function analyse(fc, profile, nowLocal) {
       last.end = addHours(h.time, 1);
       if (h.level > last.peakLevel || (h.level === last.peakLevel && h.score > last.peakScore)) { last.peakLevel = h.level; last.peakScore = h.score; last.peakTime = h.time; last.cause = h.cause; }
     } else {
-      alerts.push({ start: h.time, end: addHours(h.time, 1), startIndex: i, lastIndex: i, peakLevel: h.level, peakTime: h.time, cause: h.cause });
+      alerts.push({ start: h.time, end: addHours(h.time, 1), startIndex: i, lastIndex: i, peakLevel: h.level, peakScore: h.score, peakTime: h.time, cause: h.cause });
     }
   });
   alerts.forEach((a) => { a.startsIn = a.startIndex; a.ongoing = a.startIndex === 0; });
