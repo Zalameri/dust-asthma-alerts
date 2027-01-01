@@ -73,6 +73,11 @@ function sourceLine() {
     state.source === 'demo' ? null : h('button', { type: 'button', class: 'ghost', onclick: () => load(true) }, 'جرّب بيانات تجريبية'));
 }
 
+function endsText(al) {
+  if (al.openEnded) return 'لا تتوفر توقعات أبعد من ذلك، وقد يستمر أكثر.';
+  return al.endsIn === 1 ? 'ينتهي خلال ساعة تقريباً.' : `ينتهي بعد حوالي ${al.endsIn} ساعات.`;
+}
+
 const range = (a, now) => `${dayLabel(a.start, now)} من ${fmtHour(a.start)} إلى ${fmtHour(a.end)}`;
 
 function chart(a, now) {
@@ -127,7 +132,8 @@ function render() {
   for (const al of a.alerts.slice(0, 3)) {
     children.push(h('section', { class: `card alert l${al.peakLevel}`, 'data-alert': '' },
       h('strong', {}, `${al.ongoing ? 'مستمر الآن: ' : 'تنبيه: '}${CAUSES[al.cause]} ${LEVELS[al.peakLevel].label}`),
-      h('span', {}, range(al, now))));
+      h('span', {}, range(al, now)),
+      al.ongoing ? h('span', { class: 'note', 'data-ends': '' }, endsText(al)) : null));
   }
   if (a.best) {
     children.push(h('section', { class: 'card', id: 'best' },

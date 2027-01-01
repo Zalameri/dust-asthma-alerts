@@ -101,7 +101,11 @@ export function analyse(fc, profile, nowLocal) {
       alerts.push({ start: h.time, end: addHours(h.time, 1), startIndex: i, lastIndex: i, peakLevel: h.level, peakScore: h.score, peakTime: h.time, cause: h.cause });
     }
   });
-  alerts.forEach((a) => { a.startsIn = a.startIndex; a.ongoing = a.startIndex === 0; });
+  alerts.forEach((a) => {
+    a.startsIn = a.startIndex; a.ongoing = a.startIndex === 0;
+    a.endsIn = a.lastIndex + 1; // hours from now until the last bad hour is over
+    a.openEnded = a.lastIndex === hours.length - 1; // still bad in the last hour we know: the real end is unknown
+  });
 
   // Best outdoor window: the longest run of daytime hours at the lowest level in the next 24 hours.
   const day = hours.slice(0, 24).map((h, i) => ({ ...h, i })).filter((h) => h.level !== null && isDaytime(+h.time.slice(11, 13)));

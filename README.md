@@ -19,6 +19,7 @@ how the air is now, when a dust episode is coming in the next 48 hours, the best
 - **Demo mode**: a made-up dust-storm scenario, always labelled as not real, used when there is no network and nothing cached.
 - **Why this level?**: a collapsible card shows which pollutant decided the level, its forecast value, and the limits for your profile (WHO 2021 guideline values scaled by your sensitivity), so the number can be checked.
 - **Stale warning**: a forecast saved on the device and older than 6 hours is shown with a visible warning that it may have changed, so yesterday's forecast never looks like today's.
+- Ongoing alerts say how many hours are left ("ends in about N hours"); if the forecast ends while the air is still bad, the app says the end is unknown instead of guessing.
 - **Share**: one button builds a short Arabic message (city, level now, worst dust period with hours, best time) and opens the phone's share sheet, or copies it when sharing is unsupported. Demo and cached data are labelled in the message.
 - Optional device notification when the app is opened and a dust episode starts within 24 h (no background push; there is no server).
 

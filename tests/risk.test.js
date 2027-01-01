@@ -120,3 +120,15 @@ test('within one episode, a worse hour of the same level becomes the peak and se
   assert.equal(a.alerts[0].peakTime, '2026-12-30T11:00');
   assert.equal(a.alerts[0].cause, 'dust');
 });
+
+test('an alert says how many hours until it ends', () => {
+  const fc = makeForecast('2026-12-30T00:00', 72, (i) => (i >= 8 && i <= 12 ? { pm10: 180, dust: 150 } : {}));
+  const al = analyse(fc, { condition: 'none' }, NOW).alerts[0];
+  assert.equal(al.endsIn, 4, 'bad hours 09:00..12:00, so the air is clear again from 13:00');
+  assert.equal(al.openEnded, false);
+});
+test('an alert that lasts to the end of the forecast is marked open-ended, not given a made-up end', () => {
+  const fc = makeForecast('2026-12-30T09:00', 48, (i) => (i >= 40 ? { pm10: 180, dust: 150 } : {}));
+  const al = analyse(fc, { condition: 'none' }, NOW).alerts[0];
+  assert.equal(al.openEnded, true);
+});
