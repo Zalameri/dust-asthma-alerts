@@ -5,6 +5,7 @@
 // NOT medical advice. Hourly forecast values are compared with limits that WHO defines for 24-hour averages, which
 // is a deliberate simplification: it makes the app warn a little early rather than late.
 import { addHours } from './time.js';
+import { t } from './i18n.js';
 
 export const LEVELS = [
   { id: 0, key: 'good', label: 'مناسب' },
@@ -12,6 +13,8 @@ export const LEVELS = [
   { id: 2, key: 'high', label: 'مرتفع' },
   { id: 3, key: 'very-high', label: 'مرتفع جداً' },
 ];
+
+export const levelLabel = (id, lang = 'ar') => t(lang, `level.${id}`);
 
 // Upper limit (µg/m³) of level 0, 1 and 2; anything above the last one is level 3.
 export const BANDS = {
@@ -27,6 +30,7 @@ export const PROFILES = {
   asthma: { label: 'ربو (متحكَّم به)', factor: 0.8 },
   'asthma-poor': { label: 'ربو (أعراض متكررة)', factor: 0.65 },
 };
+export const profileLabel = (key, lang = 'ar') => t(lang, `profile.${key}`);
 export const SENSITIVE_AGE_FACTOR = 0.9; // children and older adults
 
 export function normaliseProfile(p) {

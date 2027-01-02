@@ -20,7 +20,8 @@ how the air is now, when a dust episode is coming in the next 48 hours, the best
 - **Why this level?**: a collapsible card shows which pollutant decided the level, its forecast value, and the limits for your profile (WHO 2021 guideline values scaled by your sensitivity), so the number can be checked.
 - **Stale warning**: a forecast saved on the device and older than 6 hours is shown with a visible warning that it may have changed, so yesterday's forecast never looks like today's.
 - Ongoing alerts say how many hours are left ("ends in about N hours"); if the forecast ends while the air is still bad, the app says the end is unknown instead of guessing.
-- **Share**: one button builds a short Arabic message (city, level now, worst dust period with hours, best time) and opens the phone's share sheet, or copies it when sharing is unsupported. Demo and cached data are labelled in the message.
+- **Share**: one button builds a short message (Arabic or English, as chosen) (city, level now, worst dust period with hours, best time) and opens the phone's share sheet, or copies it when sharing is unsupported. Demo and cached data are labelled in the message.
+- **Arabic and English**: a language button in the header switches the whole interface (text, direction RTL/LTR, time format, chart direction, city names, share message, notifications). The choice is remembered on the device; Arabic is the default. All words live in `src/i18n.js`; a test checks that both languages define the same keys and that English text contains no Arabic. The installed-app name in `manifest.webmanifest` stays Arabic (a manifest has one fixed language).
 - Optional device notification when the app is opened and a dust episode starts within 24 h (no background push; there is no server).
 
 ## Privacy
@@ -47,7 +48,8 @@ Live demo: GitHub Pages deploy workflow is included (`.github/workflows/pages.ym
 src/time.js      local-time helpers (Open-Meteo gives local timestamps without a zone)
 src/forecast.js  API URL builder, response validation (bad data -> error -> fallback), fetch with timeout
 src/risk.js      bands, profiles, per-hour level, episodes, best window, notification rule  (pure, unit-tested)
-src/advice.js    Arabic advice text per level / condition / cause
+src/i18n.js      all Arabic and English text (t(lang, key)); Arabic is the default
+src/advice.js    advice per level / condition / cause, in both languages
 src/share.js     share message text (pure)
 src/explain.js   "why this level?" numbers and text (pure)
 src/freshness.js age of a saved forecast and the stale warning (pure)
@@ -57,7 +59,7 @@ sw.js            app-shell cache; cross-origin forecast requests are never cache
 ```
 
 ## Screenshots (from the running app; forecast data in them is mocked by the browser test)
-`docs/phone-today.png`, `docs/phone-asthma.png`, `docs/phone-offline.png`, `docs/phone-demo.png`
+`docs/phone-today.png`, `docs/phone-asthma.png`, `docs/phone-offline.png`, `docs/phone-demo.png`, `docs/phone-english.png` (English, left-to-right)
 
 ## Honest limits
 - The Open-Meteo request and response shape follow its documentation. The environment this was built in could not reach the live API,

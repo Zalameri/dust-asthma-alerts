@@ -82,6 +82,29 @@ try {
   await page.getByText('حالتي الصحية والتنبيهات').click();
   if (shots) { await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: join(shots, 'phone-asthma.png'), fullPage: true }); }
 
+  // 2b) English: the language button switches text and direction, and the choice survives a reload.
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  await page.locator('#lang').click();
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.equal(await page.locator('#level').innerText(), 'Moderate');
+  assert.match(await page.locator('[data-alert]').first().innerText(), /Dust.*Very high/s);
+  assert.match(await page.locator('[data-alert]').first().innerText(), /tomorrow from 2 PM to 8 PM/);
+  assert.equal(await page.locator('#city option:checked').innerText(), 'Riyadh');
+  assert.ok(await page.getByText('Best time to go out').isVisible());
+  assert.ok(await noSideScroll(page), 'no sideways scroll in English at 360px');
+  // Time runs left to right in English: the first bar (now) sits left of the last one.
+  const xs = await page.locator('svg.chart rect').evaluateAll((r) => r.map((e) => +e.getAttribute('x')));
+  assert.ok(xs[0] < xs[47], 'chart starts on the left in English');
+  if (shots) await page.screenshot({ path: join(shots, 'phone-english.png') });
+  await page.reload();
+  await page.locator('#level').waitFor();
+  assert.equal(await page.locator('#level').innerText(), 'Moderate', 'English is remembered');
+  assert.equal(await page.title(), 'Dust & Asthma Alerts');
+  await page.locator('#lang').click();
+  assert.equal(await page.locator('#level').innerText(), 'متوسط', 'and the button switches back');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+
   // 3) Offline: the shell opens from the service worker and the last forecast comes from the device.
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload(); // now controlled by the service worker

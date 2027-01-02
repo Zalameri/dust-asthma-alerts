@@ -1,7 +1,7 @@
 // Time helpers for Open-Meteo local timestamps like "2026-12-30T14:00" (no timezone suffix).
 // They are plain strings in the location's own time, so they sort correctly as text.
 const pad = (n) => String(n).padStart(2, '0');
-const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+import { t } from './i18n.js';
 
 export function parseLocal(t) {
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(t));
@@ -23,24 +23,24 @@ export function dayDiff(a, b) {
   return Math.round((Date.UTC(pb.y, pb.mo - 1, pb.d) - Date.UTC(pa.y, pa.mo - 1, pa.d)) / 86400000);
 }
 
-export function weekday(t) {
-  const p = parseLocal(t);
-  return DAYS[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()];
+export function weekday(time, lang = 'ar') {
+  const p = parseLocal(time);
+  return t(lang, 'days')[new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay()];
 }
 
-/** "4 م", "12 ص", "12 م" */
-export function fmtHour(t) {
-  const h = parseLocal(t).h;
+/** "4 م" / "4 PM", "12 ص" / "12 AM" */
+export function fmtHour(time, lang = 'ar') {
+  const h = parseLocal(time).h;
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12} ${h < 12 ? 'ص' : 'م'}`;
+  return `${h12} ${t(lang, h < 12 ? 'am' : 'pm')}`;
 }
 
 /** "اليوم" / "غداً" / weekday name, relative to `now`. */
-export function dayLabel(t, now) {
-  const n = dayDiff(now, t);
-  if (n === 0) return 'اليوم';
-  if (n === 1) return 'غداً';
-  return weekday(t);
+export function dayLabel(time, now, lang = 'ar') {
+  const n = dayDiff(now, time);
+  if (n === 0) return t(lang, 'today');
+  if (n === 1) return t(lang, 'tomorrow');
+  return weekday(time, lang);
 }
 
 /** The location's current local time as "YYYY-MM-DDTHH:MM", from a UTC instant and an offset in seconds. */

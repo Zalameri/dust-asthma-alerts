@@ -1,12 +1,9 @@
 // "Why this level?": turns the hour that decides the current level into numbers a person can check.
 // Pure functions, no DOM and no network. The limits are the same scaled bands that risk.js uses.
-import { BANDS, LEVELS } from './risk.js';
+import { BANDS, levelLabel } from './risk.js';
+import { t } from './i18n.js';
 
-export const METRICS = {
-  pm10: { label: 'الجسيمات PM10 (غبار وأتربة)' },
-  pm2_5: { label: 'الجسيمات الدقيقة PM2.5' },
-  ozone: { label: 'الأوزون' },
-};
+export const METRICS = { pm10: {}, pm2_5: {}, ozone: {} }; // names come from i18n ('metric.<key>')
 
 const round = (n) => Math.round(n * 10) / 10;
 
@@ -31,13 +28,12 @@ export function explainHour(hour, factor = 1) {
   };
 }
 
-/** Short Arabic sentences for the "why" card. */
-export function explainLines(ex) {
+/** Short sentences for the "why" card, in the chosen language. */
+export function explainLines(ex, lang = 'ar') {
   if (!ex) return [];
-  const m = METRICS[ex.metric].label;
-  const lines = [`المؤشر الذي حدّد المستوى: ${m} = ${ex.value} µg/m³.`];
-  lines.push(`حدود المستويات لحالتك (µg/m³): مناسب حتى ${ex.limits[0]}، متوسط حتى ${ex.limits[1]}، مرتفع حتى ${ex.limits[2]}، وفوق ذلك مرتفع جداً.`);
-  if (ex.nextLevelAt !== null) lines.push(`المستوى الحالي «${LEVELS[ex.level].label}» ويتغيّر إذا تجاوزت القراءة ${ex.nextLevelAt}.`);
-  lines.push(`مرجع الحدّ الأول: توصية منظمة الصحة العالمية 2021 (${ex.whoGuideline} µg/m³ لهذا المؤشر)، مخفَّضة بحسب حساسية حالتك.`);
+  const lines = [t(lang, 'why.metric', t(lang, `metric.${ex.metric}`), ex.value)];
+  lines.push(t(lang, 'why.limits', ex.limits));
+  if (ex.nextLevelAt !== null) lines.push(t(lang, 'why.next', levelLabel(ex.level, lang), ex.nextLevelAt));
+  lines.push(t(lang, 'why.who', ex.whoGuideline));
   return lines;
 }
